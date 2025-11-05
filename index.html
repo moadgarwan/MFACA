@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Sales Calculator - Bookmundo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-row .input-section {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: "📚";
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+            font-size: 1em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        /* Remove spinner arrows from number inputs */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .result-title {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .result-label {
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .total-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .total-label {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .total-value {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .currency {
+            font-size: 0.7em;
+            opacity: 0.9;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.95em;
+            color: #0d47a1;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        details {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        summary {
+            cursor: pointer;
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #667eea;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        summary:hover {
+            background: #e9ecef;
+        }
+
+        summary::marker {
+            font-size: 1.2em;
+        }
+
+        details[open] summary {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 15px;
+        }
+
+        @media (max-width: 900px) {
+            #amazonSummary > div,
+            #bookmundoSummary > div,
+            #grandTotalsSummary > div {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .total-value {
+                font-size: 2em;
+            }
+
+            button.calculate-btn {
+                font-size: 1em;
+                padding: 12px;
+            }
+
+            .input-row {
+                grid-template-columns: 1fr !important;
+            }
+
+            #amazonSummary > div,
+            #bookmundoSummary > div,
+            #grandTotalsSummary > div {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Book Sales Calculator</h1>
+        <p class="subtitle">Amazon & Bookmundo Sales Distribution</p>
+
+        <!-- STEP 1: AMAZON -->
+        <div style="background: #fff3cd; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #ffc107;">
+            <h2 style="color: #856404; margin: 0; font-size: 1.5em;">📦 STEP 1: Amazon Sales</h2>
+        </div>
+
+        <!-- All three accounts side by side -->
+        <div class="input-row" style="grid-template-columns: 1fr 1fr 1fr;">
+            <!-- Account Meriem -->
+            <div class="input-section">
+                <div class="section-title" style="color: #ff6b6b;">Account: Meriem</div>
+                <div class="input-group">
+                    <label for="meriemTotal">Total Received from Amazon - in USD ($)</label>
+                    <input type="number" id="meriemTotal" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="input-group">
+                    <label for="meriemAds">Ad Expenses - in USD ($)</label>
+                    <input type="number" id="meriemAds" step="0.01" min="0" placeholder="0.00">
+                </div>
+            </div>
+
+            <!-- Account Soukaina -->
+            <div class="input-section">
+                <div class="section-title" style="color: #4ecdc4;">Account: Soukaina</div>
+                <div class="input-group">
+                    <label for="soukainaTotal">Total Received from Amazon - in USD ($)</label>
+                    <input type="number" id="soukainaTotal" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="input-group">
+                    <label for="soukainaAds">Ad Expenses - in USD ($)</label>
+                    <input type="number" id="soukainaAds" step="0.01" min="0" placeholder="0.00">
+                </div>
+            </div>
+
+            <!-- Company Account -->
+            <div class="input-section">
+                <div class="section-title" style="color: #95e1d3;">Company Account</div>
+                <div class="input-group">
+                    <label for="companyTotal">Total Received from Amazon - in USD ($)</label>
+                    <input type="number" id="companyTotal" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="input-group">
+                    <label for="companyAds">Ad Expenses - in USD ($)</label>
+                    <input type="number" id="companyAds" step="0.01" min="0" placeholder="0.00">
+                </div>
+            </div>
+        </div>
+
+        <button class="calculate-btn" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); margin-top: 20px;" onclick="calculateAmazon()">📦 Calculate Amazon</button>
+
+        <!-- AMAZON SUMMARY TOTALS -->
+        <div id="amazonSummary" style="display: none; margin-top: 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="total-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="total-label">💎 YOUR AMAZON TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="amazonYourTotalSummary">0.00</span>
+                    </div>
+                </div>
+                
+                <div class="total-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                    <div class="total-label">💰 EZZOHRA'S AMAZON TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="amazonEzzohratTotalSummary">0.00</span>
+                    </div>
+                </div>
+                
+                <div class="total-card" style="background: linear-gradient(135deg, #4ecdc4 0%, #44a8a0 100%);">
+                    <div class="total-label">💵 ABDELLATIF'S AMAZON TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="amazonAbdellatifTotalSummary">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: BOOKMUNDO -->
+        <div style="background: #d1ecf1; padding: 15px; border-radius: 10px; margin-bottom: 20px; margin-top: 30px; border-left: 5px solid #17a2b8;">
+            <h2 style="color: #0c5460; margin: 0; font-size: 1.5em;">📚 STEP 2: Bookmundo Sales</h2>
+        </div>
+
+        <!-- Sales and Exchange Rate side by side -->
+        <div class="input-row">
+            <div class="input-section">
+                <div class="section-title">💶 Euro Sales</div>
+                <div class="input-group">
+                    <label for="myBooksSales">My Books Sales (100% rights) - in Euro (€)</label>
+                    <input type="number" id="myBooksSales" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="input-group">
+                    <label for="partnerBooksSales">Partner Books Sales (60/40 split) - in Euro (€)</label>
+                    <input type="number" id="partnerBooksSales" step="0.01" min="0" placeholder="0.00">
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="section-title">💳 Wise Transfer (For Currency Conversion)</div>
+                <div class="input-group">
+                    <label for="wiseEuro">Amount Received in Wise - in Euro (€)</label>
+                    <input type="number" id="wiseEuro" step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="input-group">
+                    <label for="wiseUsd">Amount After Converting to USD ($)</label>
+                    <input type="number" id="wiseUsd" step="0.01" min="0" placeholder="0.00">
+                </div>
+            </div>
+        </div>
+
+        <button class="calculate-btn" style="background: linear-gradient(135deg, #4ecdc4 0%, #44a8a0 100%); margin-top: 20px;" onclick="calculateBookmundo()">📚 Calculate Bookmundo</button>
+
+        <!-- BOOKMUNDO SUMMARY TOTALS -->
+        <div id="bookmundoSummary" style="display: none; margin-top: 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="total-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="total-label">💎 YOUR BOOKMUNDO TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="bookmundoYourTotalSummary">0.00</span>
+                    </div>
+                </div>
+                
+                <div class="total-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                    <div class="total-label">💰 EZZOHRA'S BOOKMUNDO TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="bookmundoEzzohratTotalSummary">0.00</span>
+                    </div>
+                </div>
+                
+                <div class="total-card" style="background: linear-gradient(135deg, #4ecdc4 0%, #44a8a0 100%);">
+                    <div class="total-label">💵 ABDELLATIF'S BOOKMUNDO TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="bookmundoAbdellatifTotalSummary">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="calculate-btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin-top: 20px;" onclick="calculateEverything()">💰 Calculate Everything</button>
+
+        <!-- GRAND TOTALS -->
+        <div id="grandTotalsSummary" style="display: none; margin-top: 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="total-card" style="background: linear-gradient(135deg, #f7b733 0%, #fc4a1a 100%);">
+                    <div class="total-label">💎 YOUR GRAND TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="yourGrandTotalSummary">0.00</span>
+                    </div>
+                </div>
+                
+                <div class="total-card" style="background: linear-gradient(135deg, #f7b733 0%, #fc4a1a 100%);">
+                    <div class="total-label">💰 EZZOHRA'S GRAND TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="ezzohraGrandTotalSummary">0.00</span>
+                    </div>
+                </div>
+                
+                <div class="total-card" style="background: linear-gradient(135deg, #f7b733 0%, #fc4a1a 100%);">
+                    <div class="total-label">💵 ABDELLATIF'S GRAND TOTAL</div>
+                    <div class="total-value">
+                        <span class="currency">$</span><span id="abdellatifGrandTotalSummary">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="results" class="results">
+            <!-- AMAZON RESULTS -->
+            <details id="amazonResults" style="display: none;">
+                <summary>📦 Amazon Details</summary>
+            <div style="background: #fff3cd; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #ffc107;">
+                <h2 style="color: #856404; margin: 0; font-size: 1.5em;">📦 Amazon Results (in USD)</h2>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">Account Meriem</div>
+                <div class="result-item">
+                    <span class="result-label">Total Received:</span>
+                    <span class="result-value" id="meriemTotalDisplay">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ad Expenses:</span>
+                    <span class="result-value" id="meriemAdsDisplay">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Net Amount:</span>
+                    <span class="result-value" id="meriemNet">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Your Share (60%):</span>
+                    <span class="result-value" id="meriemYour60">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ezzohra's Share (40%):</span>
+                    <span class="result-value" id="meriemEzzohra40">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Abdellatif (15% of your 60%):</span>
+                    <span class="result-value" id="meriemAbdellatif">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ezzohra Additional (12% of your 60%):</span>
+                    <span class="result-value" id="meriemEzzohraAdd">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Your Final (73% of your 60%):</span>
+                    <span class="result-value" id="meriemYourFinal">$0.00</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">Account Soukaina</div>
+                <div class="result-item">
+                    <span class="result-label">Total Received:</span>
+                    <span class="result-value" id="soukainaTotalDisplay">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ad Expenses:</span>
+                    <span class="result-value" id="soukainaAdsDisplay">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Net Amount:</span>
+                    <span class="result-value" id="soukainaNet">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Your Share (55%):</span>
+                    <span class="result-value" id="soukainaYour">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ezzohra's Share (45%):</span>
+                    <span class="result-value" id="soukainaEzzohra">$0.00</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">Company Account</div>
+                <div class="result-item">
+                    <span class="result-label">Total Received:</span>
+                    <span class="result-value" id="companyTotalDisplay">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ad Expenses:</span>
+                    <span class="result-value" id="companyAdsDisplay">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Net Amount (100% Yours):</span>
+                    <span class="result-value" id="companyNet">$0.00</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">👥 Amazon Totals</div>
+                <div class="result-item">
+                    <span class="result-label">Your Total:</span>
+                    <span class="result-value" id="amazonYourTotal">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ezzohra's Total:</span>
+                    <span class="result-value" id="amazonEzzohraTotal">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Abdellatif's Total:</span>
+                    <span class="result-value" id="amazonAbdellatifTotal">$0.00</span>
+                </div>
+            </div>
+            </details>
+
+            <!-- BOOKMUNDO RESULTS -->
+            <details id="bookmundoResults" style="display: none;">
+                <summary>📚 Bookmundo Details</summary>
+            <div style="background: #d1ecf1; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #17a2b8;">
+                <h2 style="color: #0c5460; margin: 0; font-size: 1.5em;">📚 Bookmundo Results (in USD)</h2>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">💰 Your Books (100% Rights)</div>
+                <div class="result-item">
+                    <span class="result-label">Sales Amount:</span>
+                    <span class="result-value" id="myBooksTotal">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Your Share (100%):</span>
+                    <span class="result-value" id="myBooksShare">$0.00</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">🤝 Partner Books Distribution</div>
+                <div class="result-item">
+                    <span class="result-label">Total Sales:</span>
+                    <span class="result-value" id="partnerTotal">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Your Share (60%):</span>
+                    <span class="result-value" id="yourPartnerShare">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ezzohra's Share (40%):</span>
+                    <span class="result-value" id="ezzohraMainShare">$0.00</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">📊 Distribution from Your 60%</div>
+                <div class="result-item">
+                    <span class="result-label">Abdellatif's Share (15% of your 60%):</span>
+                    <span class="result-value" id="abdellatifShare">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ezzohra's Additional Share (12% of your 60%):</span>
+                    <span class="result-value" id="ezzohraAdditionalShare">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Your Final Share (73% of your 60%):</span>
+                    <span class="result-value" id="yourFinalPartnerShare">$0.00</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">💵 Wise Conversion</div>
+                <div class="result-item">
+                    <span class="result-label">Received in Wise (EUR):</span>
+                    <span class="result-value" id="wiseEuroDisplay">€0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Converted to USD:</span>
+                    <span class="result-value" id="wiseUsdDisplay">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Exchange Rate:</span>
+                    <span class="result-value" id="exchangeRate">-</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-title">👥 Bookmundo Totals</div>
+                <div class="result-item">
+                    <span class="result-label">Your Total:</span>
+                    <span class="result-value" id="bookmundoYourTotal">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Ezzohra's Total:</span>
+                    <span class="result-value" id="bookmundoEzzohraTotal">$0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Abdellatif's Total:</span>
+                    <span class="result-value" id="bookmundoAbdellatifTotal">$0.00</span>
+                </div>
+            </div>
+            </details>
+        </div>
+    </div>
+
+    <script>
+        // Prevent mouse scroll from changing number input values
+        document.addEventListener('wheel', function(e) {
+            if (document.activeElement.type === 'number') {
+                document.activeElement.blur();
+            }
+        });
+
+        function calculateAmazon() {
+            // ========== AMAZON CALCULATIONS (Already in USD) ==========
+            
+            // MERIEM ACCOUNT
+            const meriemTotal = parseFloat(document.getElementById('meriemTotal').value) || 0;
+            const meriemAds = parseFloat(document.getElementById('meriemAds').value) || 0;
+            const meriemNet = meriemTotal - meriemAds;
+            
+            const meriemYour60 = meriemNet * 0.60;
+            const meriemEzzohra40 = meriemNet * 0.40;
+            const meriemAbdellatif = meriemYour60 * 0.15;
+            const meriemEzzohraAdd = meriemYour60 * 0.12;
+            const meriemYourFinal = meriemYour60 * 0.73;
+            
+            // SOUKAINA ACCOUNT
+            const soukainaTotal = parseFloat(document.getElementById('soukainaTotal').value) || 0;
+            const soukainaAds = parseFloat(document.getElementById('soukainaAds').value) || 0;
+            const soukainaNet = soukainaTotal - soukainaAds;
+            
+            const soukainaYour = soukainaNet * 0.55;
+            const soukainaEzzohra = soukainaNet * 0.45;
+            
+            // COMPANY ACCOUNT
+            const companyTotal = parseFloat(document.getElementById('companyTotal').value) || 0;
+            const companyAds = parseFloat(document.getElementById('companyAds').value) || 0;
+            const companyNet = companyTotal - companyAds;
+            
+            // Amazon totals per person
+            let amazonYourTotal = meriemYourFinal + soukainaYour + companyNet;
+            let amazonEzzohraTotal = meriemEzzohra40 + meriemEzzohraAdd + soukainaEzzohra;
+            let amazonAbdellatifTotal = meriemAbdellatif;
+
+            // Apply rounding: ceiling for partners, floor for you
+            amazonEzzohraTotal = Math.ceil(amazonEzzohraTotal);
+            amazonAbdellatifTotal = Math.ceil(amazonAbdellatifTotal);
+            amazonYourTotal = Math.floor(amazonYourTotal);
+
+            // Add $1 to each partner from your total
+            amazonEzzohraTotal += 1;
+            amazonAbdellatifTotal += 1;
+            amazonYourTotal -= 2;
+
+            // ========== DISPLAY AMAZON RESULTS ==========
+            
+            document.getElementById('meriemTotalDisplay').textContent = `$${meriemTotal.toFixed(2)}`;
+            document.getElementById('meriemAdsDisplay').textContent = `$${meriemAds.toFixed(2)}`;
+            document.getElementById('meriemNet').textContent = `$${meriemNet.toFixed(2)}`;
+            document.getElementById('meriemYour60').textContent = `$${meriemYour60.toFixed(2)}`;
+            document.getElementById('meriemEzzohra40').textContent = `$${meriemEzzohra40.toFixed(2)}`;
+            document.getElementById('meriemAbdellatif').textContent = `$${meriemAbdellatif.toFixed(2)}`;
+            document.getElementById('meriemEzzohraAdd').textContent = `$${meriemEzzohraAdd.toFixed(2)}`;
+            document.getElementById('meriemYourFinal').textContent = `$${meriemYourFinal.toFixed(2)}`;
+            
+            document.getElementById('soukainaTotalDisplay').textContent = `$${soukainaTotal.toFixed(2)}`;
+            document.getElementById('soukainaAdsDisplay').textContent = `$${soukainaAds.toFixed(2)}`;
+            document.getElementById('soukainaNet').textContent = `$${soukainaNet.toFixed(2)}`;
+            document.getElementById('soukainaYour').textContent = `$${soukainaYour.toFixed(2)}`;
+            document.getElementById('soukainaEzzohra').textContent = `$${soukainaEzzohra.toFixed(2)}`;
+            
+            document.getElementById('companyTotalDisplay').textContent = `$${companyTotal.toFixed(2)}`;
+            document.getElementById('companyAdsDisplay').textContent = `$${companyAds.toFixed(2)}`;
+            document.getElementById('companyNet').textContent = `$${companyNet.toFixed(2)}`;
+            
+            document.getElementById('amazonYourTotal').textContent = `$${amazonYourTotal.toFixed(2)}`;
+            document.getElementById('amazonEzzohraTotal').textContent = `$${amazonEzzohraTotal.toFixed(2)}`;
+            document.getElementById('amazonAbdellatifTotal').textContent = `$${amazonAbdellatifTotal.toFixed(2)}`;
+
+            // Display summary totals
+            document.getElementById('amazonYourTotalSummary').textContent = amazonYourTotal.toFixed(2);
+            document.getElementById('amazonEzzohratTotalSummary').textContent = amazonEzzohraTotal.toFixed(2);
+            document.getElementById('amazonAbdellatifTotalSummary').textContent = amazonAbdellatifTotal.toFixed(2);
+
+            // Show only Amazon summary
+            document.getElementById('amazonSummary').style.display = 'block';
+            document.getElementById('bookmundoSummary').style.display = 'none';
+            document.getElementById('grandTotalsSummary').style.display = 'none';
+            document.getElementById('amazonResults').style.display = 'none';
+            document.getElementById('bookmundoResults').style.display = 'none';
+
+            // Smooth scroll to summary
+            document.getElementById('amazonSummary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function calculateBookmundo() {
+            // Get Wise conversion rate
+            const wiseEuro = parseFloat(document.getElementById('wiseEuro').value) || 0;
+            const wiseUsd = parseFloat(document.getElementById('wiseUsd').value) || 0;
+            const exchangeRate = wiseEuro > 0 && wiseUsd > 0 ? (wiseUsd / wiseEuro) : 0;
+
+            if (exchangeRate === 0) {
+                alert('Please enter Wise conversion amounts to calculate the exchange rate.');
+                return;
+            }
+
+            // ========== BOOKMUNDO CALCULATIONS ==========
+            
+            const myBooksSales = parseFloat(document.getElementById('myBooksSales').value) || 0;
+            const partnerBooksSales = parseFloat(document.getElementById('partnerBooksSales').value) || 0;
+
+            // Calculate my books (100% rights)
+            const myBooksTotal = myBooksSales;
+            const myBooksShare = myBooksSales;
+
+            // Calculate partner books distribution
+            const partnerTotal = partnerBooksSales;
+            const yourPartnerShare = partnerBooksSales * 0.60;
+            const ezzohraMainShare = partnerBooksSales * 0.40;
+
+            // Calculate distribution from your 60%
+            const abdellatifShare = yourPartnerShare * 0.15;
+            const ezzohraAdditionalShare = yourPartnerShare * 0.12;
+            const yourFinalPartnerShare = yourPartnerShare * 0.73;
+
+            // Convert Bookmundo amounts to USD
+            const myBooksTotalUsd = myBooksTotal * exchangeRate;
+            const myBooksShareUsd = myBooksShare * exchangeRate;
+            
+            const partnerTotalUsd = partnerTotal * exchangeRate;
+            const yourPartnerShareUsd = yourPartnerShare * exchangeRate;
+            const ezzohraMainShareUsd = ezzohraMainShare * exchangeRate;
+            
+            const abdellatifShareUsd = abdellatifShare * exchangeRate;
+            const ezzohraAdditionalShareUsd = ezzohraAdditionalShare * exchangeRate;
+            const yourFinalPartnerShareUsd = yourFinalPartnerShare * exchangeRate;
+
+            // Bookmundo totals per person
+            let bookmundoYourTotal = myBooksShareUsd + yourFinalPartnerShareUsd;
+            let bookmundoEzzohraTotal = ezzohraMainShareUsd + ezzohraAdditionalShareUsd;
+            let bookmundoAbdellatifTotal = abdellatifShareUsd;
+
+            // Apply rounding: ceiling for partners, floor for you
+            bookmundoEzzohraTotal = Math.ceil(bookmundoEzzohraTotal);
+            bookmundoAbdellatifTotal = Math.ceil(bookmundoAbdellatifTotal);
+            bookmundoYourTotal = Math.floor(bookmundoYourTotal);
+
+            // Add $1 to each partner from your total
+            bookmundoEzzohraTotal += 1;
+            bookmundoAbdellatifTotal += 1;
+            bookmundoYourTotal -= 2;
+
+            // ========== DISPLAY BOOKMUNDO RESULTS ==========
+            
+            document.getElementById('myBooksTotal').textContent = `$${myBooksTotalUsd.toFixed(2)}`;
+            document.getElementById('myBooksShare').textContent = `$${myBooksShareUsd.toFixed(2)}`;
+            
+            document.getElementById('partnerTotal').textContent = `$${partnerTotalUsd.toFixed(2)}`;
+            document.getElementById('yourPartnerShare').textContent = `$${yourPartnerShareUsd.toFixed(2)}`;
+            document.getElementById('ezzohraMainShare').textContent = `$${ezzohraMainShareUsd.toFixed(2)}`;
+            
+            document.getElementById('abdellatifShare').textContent = `$${abdellatifShareUsd.toFixed(2)}`;
+            document.getElementById('ezzohraAdditionalShare').textContent = `$${ezzohraAdditionalShareUsd.toFixed(2)}`;
+            document.getElementById('yourFinalPartnerShare').textContent = `$${yourFinalPartnerShareUsd.toFixed(2)}`;
+            
+            document.getElementById('wiseEuroDisplay').textContent = `€${wiseEuro.toFixed(2)}`;
+            document.getElementById('wiseUsdDisplay').textContent = `$${wiseUsd.toFixed(2)}`;
+            document.getElementById('exchangeRate').textContent = exchangeRate > 0 ? `1 EUR = ${exchangeRate.toFixed(4)} USD` : '-';
+            
+            document.getElementById('bookmundoYourTotal').textContent = `$${bookmundoYourTotal.toFixed(2)}`;
+            document.getElementById('bookmundoEzzohraTotal').textContent = `$${bookmundoEzzohraTotal.toFixed(2)}`;
+            document.getElementById('bookmundoAbdellatifTotal').textContent = `$${bookmundoAbdellatifTotal.toFixed(2)}`;
+
+            // Display summary totals
+            document.getElementById('bookmundoYourTotalSummary').textContent = bookmundoYourTotal.toFixed(2);
+            document.getElementById('bookmundoEzzohratTotalSummary').textContent = bookmundoEzzohraTotal.toFixed(2);
+            document.getElementById('bookmundoAbdellatifTotalSummary').textContent = bookmundoAbdellatifTotal.toFixed(2);
+
+            // Show only Bookmundo summary
+            document.getElementById('amazonSummary').style.display = 'none';
+            document.getElementById('bookmundoSummary').style.display = 'block';
+            document.getElementById('grandTotalsSummary').style.display = 'none';
+            document.getElementById('amazonResults').style.display = 'none';
+            document.getElementById('bookmundoResults').style.display = 'none';
+
+            // Smooth scroll to summary
+            document.getElementById('bookmundoSummary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function calculateEverything() {
+            // Get Wise conversion rate
+            const wiseEuro = parseFloat(document.getElementById('wiseEuro').value) || 0;
+            const wiseUsd = parseFloat(document.getElementById('wiseUsd').value) || 0;
+            const exchangeRate = wiseEuro > 0 && wiseUsd > 0 ? (wiseUsd / wiseEuro) : 0;
+
+            if (exchangeRate === 0) {
+                alert('Please enter Wise conversion amounts to calculate the exchange rate.');
+                return;
+            }
+
+            // ========== AMAZON CALCULATIONS (Already in USD) ==========
+            
+            // MERIEM ACCOUNT
+            const meriemTotal = parseFloat(document.getElementById('meriemTotal').value) || 0;
+            const meriemAds = parseFloat(document.getElementById('meriemAds').value) || 0;
+            const meriemNet = meriemTotal - meriemAds;
+            
+            const meriemYour60 = meriemNet * 0.60;
+            const meriemEzzohra40 = meriemNet * 0.40;
+            const meriemAbdellatif = meriemYour60 * 0.15;
+            const meriemEzzohraAdd = meriemYour60 * 0.12;
+            const meriemYourFinal = meriemYour60 * 0.73;
+            
+            // SOUKAINA ACCOUNT
+            const soukainaTotal = parseFloat(document.getElementById('soukainaTotal').value) || 0;
+            const soukainaAds = parseFloat(document.getElementById('soukainaAds').value) || 0;
+            const soukainaNet = soukainaTotal - soukainaAds;
+            
+            const soukainaYour = soukainaNet * 0.55;
+            const soukainaEzzohra = soukainaNet * 0.45;
+            
+            // COMPANY ACCOUNT
+            const companyTotal = parseFloat(document.getElementById('companyTotal').value) || 0;
+            const companyAds = parseFloat(document.getElementById('companyAds').value) || 0;
+            const companyNet = companyTotal - companyAds;
+            
+            // Amazon totals per person
+            let amazonYourTotal = meriemYourFinal + soukainaYour + companyNet;
+            let amazonEzzohraTotal = meriemEzzohra40 + meriemEzzohraAdd + soukainaEzzohra;
+            let amazonAbdellatifTotal = meriemAbdellatif;
+
+            // Apply rounding: ceiling for partners, floor for you
+            const amazonEzzohraRounded = Math.ceil(amazonEzzohraTotal);
+            const amazonAbdellatifRounded = Math.ceil(amazonAbdellatifTotal);
+            const amazonYourRounded = Math.floor(amazonYourTotal);
+
+            // Add $1 to each partner from your total (for Amazon)
+            amazonEzzohraTotal = amazonEzzohraRounded + 1;
+            amazonAbdellatifTotal = amazonAbdellatifRounded + 1;
+            amazonYourTotal = amazonYourRounded - 2;
+
+            // ========== BOOKMUNDO CALCULATIONS ==========
+            
+            const myBooksSales = parseFloat(document.getElementById('myBooksSales').value) || 0;
+            const partnerBooksSales = parseFloat(document.getElementById('partnerBooksSales').value) || 0;
+
+            // Calculate my books (100% rights)
+            const myBooksTotal = myBooksSales;
+            const myBooksShare = myBooksSales;
+
+            // Calculate partner books distribution
+            const partnerTotal = partnerBooksSales;
+            const yourPartnerShare = partnerBooksSales * 0.60;
+            const ezzohraMainShare = partnerBooksSales * 0.40;
+
+            // Calculate distribution from your 60%
+            const abdellatifShare = yourPartnerShare * 0.15;
+            const ezzohraAdditionalShare = yourPartnerShare * 0.12;
+            const yourFinalPartnerShare = yourPartnerShare * 0.73;
+
+            // Convert Bookmundo amounts to USD
+            const myBooksTotalUsd = myBooksTotal * exchangeRate;
+            const myBooksShareUsd = myBooksShare * exchangeRate;
+            
+            const partnerTotalUsd = partnerTotal * exchangeRate;
+            const yourPartnerShareUsd = yourPartnerShare * exchangeRate;
+            const ezzohraMainShareUsd = ezzohraMainShare * exchangeRate;
+            
+            const abdellatifShareUsd = abdellatifShare * exchangeRate;
+            const ezzohraAdditionalShareUsd = ezzohraAdditionalShare * exchangeRate;
+            const yourFinalPartnerShareUsd = yourFinalPartnerShare * exchangeRate;
+
+            // Bookmundo totals per person
+            let bookmundoYourTotal = myBooksShareUsd + yourFinalPartnerShareUsd;
+            let bookmundoEzzohraTotal = ezzohraMainShareUsd + ezzohraAdditionalShareUsd;
+            let bookmundoAbdellatifTotal = abdellatifShareUsd;
+
+            // Apply rounding: ceiling for partners, floor for you
+            const bookmundoEzzohraRounded = Math.ceil(bookmundoEzzohraTotal);
+            const bookmundoAbdellatifRounded = Math.ceil(bookmundoAbdellatifTotal);
+            const bookmundoYourRounded = Math.floor(bookmundoYourTotal);
+
+            // Add $1 to each partner from your total (for Bookmundo)
+            bookmundoEzzohraTotal = bookmundoEzzohraRounded + 1;
+            bookmundoAbdellatifTotal = bookmundoAbdellatifRounded + 1;
+            bookmundoYourTotal = bookmundoYourRounded - 2;
+
+            // ========== COMBINED TOTALS ==========
+            
+            let yourGrandTotal = amazonYourTotal + bookmundoYourTotal;
+            let ezzohraGrandTotal = amazonEzzohraTotal + bookmundoEzzohraTotal;
+            let abdellatifGrandTotal = amazonAbdellatifTotal + bookmundoAbdellatifTotal;
+
+            // Apply rounding to combined totals (NO $1 adjustment for grand totals)
+            ezzohraGrandTotal = Math.ceil(ezzohraGrandTotal);
+            abdellatifGrandTotal = Math.ceil(abdellatifGrandTotal);
+            yourGrandTotal = Math.floor(yourGrandTotal);
+
+            // ========== DISPLAY AMAZON RESULTS ==========
+            
+            document.getElementById('meriemTotalDisplay').textContent = `$${meriemTotal.toFixed(2)}`;
+            document.getElementById('meriemAdsDisplay').textContent = `$${meriemAds.toFixed(2)}`;
+            document.getElementById('meriemNet').textContent = `$${meriemNet.toFixed(2)}`;
+            document.getElementById('meriemYour60').textContent = `$${meriemYour60.toFixed(2)}`;
+            document.getElementById('meriemEzzohra40').textContent = `$${meriemEzzohra40.toFixed(2)}`;
+            document.getElementById('meriemAbdellatif').textContent = `$${meriemAbdellatif.toFixed(2)}`;
+            document.getElementById('meriemEzzohraAdd').textContent = `$${meriemEzzohraAdd.toFixed(2)}`;
+            document.getElementById('meriemYourFinal').textContent = `$${meriemYourFinal.toFixed(2)}`;
+            
+            document.getElementById('soukainaTotalDisplay').textContent = `$${soukainaTotal.toFixed(2)}`;
+            document.getElementById('soukainaAdsDisplay').textContent = `$${soukainaAds.toFixed(2)}`;
+            document.getElementById('soukainaNet').textContent = `$${soukainaNet.toFixed(2)}`;
+            document.getElementById('soukainaYour').textContent = `$${soukainaYour.toFixed(2)}`;
+            document.getElementById('soukainaEzzohra').textContent = `$${soukainaEzzohra.toFixed(2)}`;
+            
+            document.getElementById('companyTotalDisplay').textContent = `$${companyTotal.toFixed(2)}`;
+            document.getElementById('companyAdsDisplay').textContent = `$${companyAds.toFixed(2)}`;
+            document.getElementById('companyNet').textContent = `$${companyNet.toFixed(2)}`;
+            
+            document.getElementById('amazonYourTotal').textContent = `$${amazonYourTotal.toFixed(2)}`;
+            document.getElementById('amazonEzzohraTotal').textContent = `$${amazonEzzohraTotal.toFixed(2)}`;
+            document.getElementById('amazonAbdellatifTotal').textContent = `$${amazonAbdellatifTotal.toFixed(2)}`;
+
+            // ========== DISPLAY BOOKMUNDO RESULTS ==========
+            
+            document.getElementById('myBooksTotal').textContent = `$${myBooksTotalUsd.toFixed(2)}`;
+            document.getElementById('myBooksShare').textContent = `$${myBooksShareUsd.toFixed(2)}`;
+            
+            document.getElementById('partnerTotal').textContent = `$${partnerTotalUsd.toFixed(2)}`;
+            document.getElementById('yourPartnerShare').textContent = `$${yourPartnerShareUsd.toFixed(2)}`;
+            document.getElementById('ezzohraMainShare').textContent = `$${ezzohraMainShareUsd.toFixed(2)}`;
+            
+            document.getElementById('abdellatifShare').textContent = `$${abdellatifShareUsd.toFixed(2)}`;
+            document.getElementById('ezzohraAdditionalShare').textContent = `$${ezzohraAdditionalShareUsd.toFixed(2)}`;
+            document.getElementById('yourFinalPartnerShare').textContent = `$${yourFinalPartnerShareUsd.toFixed(2)}`;
+            
+            document.getElementById('wiseEuroDisplay').textContent = `€${wiseEuro.toFixed(2)}`;
+            document.getElementById('wiseUsdDisplay').textContent = `$${wiseUsd.toFixed(2)}`;
+            document.getElementById('exchangeRate').textContent = exchangeRate > 0 ? `1 EUR = ${exchangeRate.toFixed(4)} USD` : '-';
+            
+            document.getElementById('bookmundoYourTotal').textContent = `$${bookmundoYourTotal.toFixed(2)}`;
+            document.getElementById('bookmundoEzzohraTotal').textContent = `$${bookmundoEzzohraTotal.toFixed(2)}`;
+            document.getElementById('bookmundoAbdellatifTotal').textContent = `$${bookmundoAbdellatifTotal.toFixed(2)}`;
+
+            // Display Amazon summary totals
+            document.getElementById('amazonYourTotalSummary').textContent = amazonYourTotal.toFixed(2);
+            document.getElementById('amazonEzzohratTotalSummary').textContent = amazonEzzohraTotal.toFixed(2);
+            document.getElementById('amazonAbdellatifTotalSummary').textContent = amazonAbdellatifTotal.toFixed(2);
+
+            // Display Bookmundo summary totals
+            document.getElementById('bookmundoYourTotalSummary').textContent = bookmundoYourTotal.toFixed(2);
+            document.getElementById('bookmundoEzzohratTotalSummary').textContent = bookmundoEzzohraTotal.toFixed(2);
+            document.getElementById('bookmundoAbdellatifTotalSummary').textContent = bookmundoAbdellatifTotal.toFixed(2);
+
+            // ========== DISPLAY GRAND TOTALS ==========
+            
+            document.getElementById('yourGrandTotalSummary').textContent = yourGrandTotal.toFixed(2);
+            document.getElementById('ezzohraGrandTotalSummary').textContent = ezzohraGrandTotal.toFixed(2);
+            document.getElementById('abdellatifGrandTotalSummary').textContent = abdellatifGrandTotal.toFixed(2);
+
+            // Show all summaries and details
+            document.getElementById('amazonSummary').style.display = 'block';
+            document.getElementById('bookmundoSummary').style.display = 'block';
+            document.getElementById('grandTotalsSummary').style.display = 'block';
+            
+            document.getElementById('amazonResults').style.display = 'block';
+            document.getElementById('bookmundoResults').style.display = 'block';
+            
+            document.getElementById('results').classList.add('show');
+
+            // Smooth scroll to grand totals
+            document.getElementById('grandTotalsSummary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
